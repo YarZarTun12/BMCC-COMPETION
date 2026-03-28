@@ -1,0 +1,147 @@
+#include <Pixy2.h>
+
+
+#include <Servo.h>
+
+#include <SPI.h>
+
+
+
+Servo leftServo;
+Servo rightServo;
+float margin = 0.15; // object will not move within that
+int Stop = 90;
+const int LEFT_FORWARD = 0;
+const int RIGHT_FORWARD = 0;
+
+Pixy2 pixy;
+const int TARGET_SIGNATURE = 2;
+
+// stop when object gets this big or bigger
+const int STOP_WIDTH = 100;
+const int STOP_HEIGHT = 2;
+
+
+void setup(){
+  Serial.begin(115200);
+  Serial.print("Starting.....");
+
+  leftServo.attach(6);
+  rightServo.attach(7);
+ 
+  pixy.init();
+
+}
+
+void loop()
+{
+  Serial.println(pixy.ccc.getBlocks());
+
+  if (pixy.ccc.numBlocks > 0)
+  {
+    int index = findTarget();
+
+    
+   
+      int w = pixy.ccc.blocks[index].m_width;
+      int h = pixy.ccc.blocks[index].m_height;
+
+      Serial.print("Width: ");
+      Serial.println(w);
+      Serial.print("  Height: ");
+      Serial.println(h);
+
+      // if object is still far, move forward
+      if (w < STOP_WIDTH)
+      {
+        goStraight();
+        Serial.println("GO STRAIGHT");
+      }
+      else
+      {
+        stopCar();
+      }
+    
+   
+  }
+  else
+  {
+    stopCar();
+  }
+
+  delay(500);
+}
+int findTarget()
+{
+  for (int i = 0; i < pixy.ccc.numBlocks; i++)
+  {
+    if (pixy.ccc.blocks[i].m_signature == TARGET_SIGNATURE)
+    {
+      return i;
+    }
+  }
+  return -1;
+}
+void goStraight()
+{
+  leftServo.write(0);
+  rightServo.write(180);
+  Serial.println("GO STRAIGHT\n");
+
+}
+
+void stopCar()
+{
+  leftServo.write(90);
+  rightServo.write(90);
+  Serial.println("STOP\n");
+  Serial.println(Stop);
+}
+
+///////////////////////////////////////////////////////////////
+// float pixyCheck(){
+//   static int i = 0;
+//   int j;
+//   unit16_t blocks;
+//   char buf[32];
+//   //grab blocks;
+
+//   blocks =  pixy.getBlocks();
+
+//   if(blocks){
+//     singnature = pixy.blocks[0].signature;
+//     height = pixy.blocks[0].height;
+//     width = pixy.blocks[0].width;
+//     x = pixy.blocks[0].x;
+//     y= pixy.blocks[0].y;
+
+//     cx = mapfloat(cx, 0, 320, -1,1);
+//     cy = mapfloat(cy, 0, 200, 1, -1);
+//     area = width * height;
+
+//     Serial.print("sig: ");
+//     Serial.print(singnature);
+//     Serial.print("x: ");
+//     Serial.print(x);
+//     Serial.print("y: ");
+//     Serial.print(y);
+
+
+//   }else{
+//     cont += 1; 
+//     if(cont(100)){
+//       cont = 0;
+//       cx = 0
+//     }
+//   }
+
+//   return cx;
+// }
+
+// float mapfloat(long x, long in_min, long in_max, long out_min, long out_max){
+//   return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+// }
+
+// void moveRobot(int leftSpeed, int rightSpeed){
+  
+// }
